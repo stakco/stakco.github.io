@@ -452,6 +452,13 @@
         const LIGHT_HOLD = TIMEOUT_DELAY.MIN_4_25;
         const LIGHT_REFRESH_MS = 200 * 1000;
         let lightRefreshTimer = null;
+
+        // A single press can arrive as two touch events; count it once
+        const TOUCH_DEBOUNCE_MS = 400;
+        const lastTouchAt = {};
+
+        // Input flash during play: white, then explicitly off
+        const FLASH_OFF_MS = 1100;
         let tilesPaired = false;
 
         const puzzleContainer = document.querySelector('stakco-puzzle-container');
@@ -593,6 +600,13 @@
                 
                 const tileId = response.tileId;
 
+                const now = performance.now();
+                if (now - (lastTouchAt[tileId] || 0) < TOUCH_DEBOUNCE_MS) {
+                    console.log(`Touch ignored (repeat within ${TOUCH_DEBOUNCE_MS} ms): tile ${tileId}`);
+                    return;
+                }
+                lastTouchAt[tileId] = now;
+
                 showITilesActivity();
                 flashLayoutTile(tileId);
 
@@ -637,7 +651,7 @@
                     
                     // Visual feedback - brief colour flash on the centre,
                     // then back to its steady white
-                    flashCenter(tileId, nextLayer);
+                    flashCenter(tileId);
                     
                     console.log(`Center tile ${tileId} touched: switched to layer ${nextLayer}`);
                 }
@@ -683,6 +697,18 @@
             setTimeout(() => hex.classList.remove('active'), 300);
         }
 
+        async function turnOffAllLights() {
+            try {
+                await bleManager.turnOffLight(SELECT_ITILE.ALL);
+                // Per tile as well, in case a tile missed the broadcast
+                for (let id = 1; id <= Math.max(7, centerTileId); id++) {
+                    await bleManager.turnOffLight(id);
+                }
+            } catch (err) {
+                console.error('Error turning off tile lights:', err);
+            }
+        }
+
         function isArranging() {
             return document.body.classList.contains('arranging');
         }
@@ -703,7 +729,7 @@
             setButton(layoutBtn, 'fa-solid fa-border-all', 'Tile Layout');
             // Tiles go dark once arranged; a step only gives a brief flash
             stopLightRefresh();
-            if (tilesPaired) bleManager.turnOffLight(SELECT_ITILE.ALL).catch(console.error);
+            if (tilesPaired) turnOffAllLights();
         }
 
         async function connectITiles() {
@@ -813,10 +839,12 @@
             lightRefreshTimer = null;
         }
 
-        async function flashCenter(tileId, layer) {
-            const flash = TILE_COLORS[((layer - 1) % 6) + 1].tile;
-            // 1 s flash in the new layer's colour, then the light goes off
-            await bleManager.triggerLight(flash, TIMEOUT_DELAY.SEC_1, 0, 0, tileId);
+        async function flashCenter(tileId) {
+            // Short white flash as input feedback, then explicitly off
+            await bleManager.triggerLight(TileColor.WHITE, TIMEOUT_DELAY.SEC_1, 0, 0, tileId);
+            setTimeout(() => {
+                if (!isArranging()) bleManager.turnOffLight(tileId).catch(console.error);
+            }, FLASH_OFF_MS);
         }
 
         function initializeITiles() {
@@ -910,8 +938,13 @@
                 tileId
             );
 
-            // Lights are off during play: nothing to restore
-            if (!isArranging()) return;
+            // Lights stay off during play: switch the tile off after the flash
+            if (!isArranging()) {
+                setTimeout(() => {
+                    if (!isArranging()) bleManager.turnOffLight(tileId).catch(console.error);
+                }, FLASH_OFF_MS);
+                return;
+            }
 
             // While arranging, restore the tile's colour after the flash
             setTimeout(async () => {
