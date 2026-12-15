@@ -109,6 +109,7 @@
     <script type="module" src="https://stakcos.com/assets/1.0.0/components/stakco-layer-controls.js"></script>
     <script type="module" src="https://stakcos.com/assets/1.0.0/components/stakco-branding.js"></script>
     <script type="module" src="https://stakcos.com/assets/1.0.0/components/stakco-puzzle-container.js"></script>
+    <script type="module" src="https://stakcos.com/assets/1.0.0/components/stakco-daily-puzzle.js"></script>
     <script type="module" src="https://stakcos.com/assets/1.0.0/components/stakco-share-button.js"></script>
     <script type="module" src="https://stakcos.com/assets/1.0.0/components/stakco-permission-prompt.js"></script>
     <script type="module" src="https://stakcos.com/assets/1.0.0/components/stakco-share-window.js"></script>
@@ -260,38 +261,82 @@
             }
         }
 
-        .tile-visual {
+        /* Tile layout: where each physical tile goes, in the colour it is
+           lit with. Shown in the puzzle circle until "Load Puzzle". */
+        .tile-layout {
             position: absolute;
-            bottom: 100px;
+            top: 50%;
             left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 5px;
+            transform: translate(-50%, -50%);
+            width: min(62vmin, 520px);
             z-index: 800;
         }
 
-        .tile-indicator {
-            width: 8px;
-            height: 40px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
-            transition: all 0.1s ease;
+        .tile-layout.hidden,
+        .tile-layout.hidden + .layout-caption {
+            display: none;
         }
 
-        .tile-indicator.active {
-            background: var(--primary-gradient);
-            box-shadow: var(--shadow-glow);
+        .tile-layout svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+        }
+
+        .tile-layout .hex {
+            fill: var(--c);
+            fill-opacity: 0.18;
+            stroke: var(--c);
+            stroke-width: 2;
+            stroke-opacity: 0.9;
+            transition: fill-opacity 0.15s ease;
+        }
+
+        .tile-layout .hex.active {
+            fill-opacity: 0.75;
+        }
+
+        .tile-layout .hex-label {
+            fill: var(--c);
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 26px;
+            text-anchor: middle;
+            dominant-baseline: central;
+            pointer-events: none;
+        }
+
+        /* Sits just below the puzzle circle (same size formula as
+           <stakco-puzzle-container>) */
+        .layout-caption {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(50% + min(90vmin, 100vw - 20px, 100vh - 200px) / 2 + 16px);
+            z-index: 800;
+            text-align: center;
+            color: var(--text-secondary, #bbb);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Puzzle stays hidden while the controller is being arranged */
+        body.arranging stakco-puzzle-container,
+        body.arranging stakco-layer-controls {
+            visibility: hidden;
         }
 
         @media (max-width: 600px) {
-            .tile-visual {
-                bottom: 180px;
+            .tile-layout {
+                width: 82vw;
             }
         }
     </style>
 </head>
 
-<body>
+<body class="arranging">
     <stakco-info-panel icon-size="34px" icon="fa-gamepad">
         <p>Connect iTiles to control puzzle layers</p>
     </stakco-info-panel>
@@ -305,6 +350,7 @@
     <div class="connection-buttons">
         <button id="connectBtn" class="primary"><i class="fa-brands fa-bluetooth-b"></i><span>Connect iTiles</span></button>
         <button id="pairBtn" class="primary" disabled><i class="fa-solid fa-link"></i><span>Pair Tiles</span></button>
+        <button id="layoutBtn" class="primary"><i class="fa-solid fa-puzzle-piece"></i><span>Load Puzzle</span></button>
     </div>
 
     <div id="itiles-info" class="hidden">
@@ -325,12 +371,15 @@
 
     <stakco-puzzle-container
         layers="3"
-        user-id="109949450257686494443"
-        puzzle-id="A2A3_3"
-        tolerance="2">
+        tolerance="2" daily>
     </stakco-puzzle-container>
 
-    <div class="tile-visual" id="tile-visual"></div>
+    <div class="tile-layout" id="tile-layout">
+        <svg id="tile-layout-svg" viewBox="-180 -165 360 330"></svg>
+    </div>
+    <div class="layout-caption">
+        Arrange the lit tiles to match, then press Load Puzzle
+    </div>
     
     <stakco-layer-controls layers="3"></stakco-layer-controls>
 
@@ -381,6 +430,30 @@
             6: 300
         };
 
+        // One colour per tile, shared by the physical tile light and the
+        // on-screen layout map. Six hues 60° apart so neighbours never look alike.
+        const TILE_COLORS = {
+            1: { tile: new TileColor(0x99, 0x00, 0x00), css: '#ff4d4d', name: 'Red' },
+            2: { tile: new TileColor(0x99, 0x99, 0x00), css: '#ffd633', name: 'Yellow' },
+            3: { tile: new TileColor(0x00, 0x99, 0x00), css: '#4dd964', name: 'Green' },
+            4: { tile: new TileColor(0x00, 0x99, 0x99), css: '#33d6e0', name: 'Cyan' },
+            5: { tile: new TileColor(0x00, 0x00, 0x99), css: '#5c7cff', name: 'Blue' },
+            6: { tile: new TileColor(0x99, 0x00, 0x99), css: '#e05cff', name: 'Magenta' },
+        };
+        const CENTER_COLOR = { tile: TileColor.WHITE, css: '#ffffff', name: 'White' };
+
+        // Physical slot of each outer tile around the centre (pointy-top hexes,
+        // as the controller is built). Clockwise from top-left, so stepping
+        // clockwise around the controller turns the ring clockwise.
+        // Angle in screen degrees: 0 = right, 90 = down.
+        const TILE_SLOT_ANGLE = { 1: 240, 2: 300, 3: 0, 4: 60, 5: 120, 6: 180 };
+
+        // Tiles light for at most 255 s; refresh well before that.
+        const LIGHT_HOLD = TIMEOUT_DELAY.MIN_4_25;
+        const LIGHT_REFRESH_MS = 200 * 1000;
+        let lightRefreshTimer = null;
+        let tilesPaired = false;
+
         const puzzleContainer = document.querySelector('stakco-puzzle-container');
         const layerControls = document.querySelector('stakco-layer-controls');
         const infoPanel = document.querySelector('stakco-info-panel');
@@ -394,10 +467,12 @@
         const activeLayerSpan = document.getElementById('active-layer');
         const rotationValueSpan = document.getElementById('rotation-value');
         const iTilesIndicator = document.getElementById('itiles-indicator');
-        const tileVisual = document.getElementById('tile-visual');
-        
+        const tileLayout = document.getElementById('tile-layout');
+        const tileLayoutSvg = document.getElementById('tile-layout-svg');
+
         const connectBtn = document.getElementById('connectBtn');
         const pairBtn = document.getElementById('pairBtn');
+        const layoutBtn = document.getElementById('layoutBtn');
 
         function setButton(btn, icon, label) {
             btn.innerHTML = `<i class="${icon}"></i><span>${label}</span>`;
@@ -407,7 +482,7 @@
             console.log('Initializing Stakco iTiles...');
 
             StakcoUtils.preventZoom();
-            createTileVisual();
+            createTileLayout();
             setupEventListeners();
             setupITilesEventListeners();
 
@@ -452,6 +527,15 @@
             
             connectBtn.addEventListener('click', connectITiles);
             pairBtn.addEventListener('click', pairITiles);
+
+            // Layout map: button or a tap on the mini-map opens it (and
+            // re-lights the tiles if paired); Done or the backdrop closes it.
+            // Load Puzzle hides the layout and brings in the puzzle;
+            // pressed again (Tile Layout) it goes back to arranging.
+            layoutBtn.addEventListener('click', () => {
+                if (isArranging()) loadPuzzle();
+                else openLayout();
+            });
         }
 
         function setupITilesEventListeners() {
@@ -471,6 +555,8 @@
                     connectBtn.classList.remove('done');
                     setButton(pairBtn, 'fa-solid fa-link', 'Pair Tiles');
                     pairBtn.classList.remove('done');
+                    tilesPaired = false;
+                    stopLightRefresh();
                 }
             });
 
@@ -483,6 +569,7 @@
                     if (response.pairedTileTotal >= 7) {
                         centerTileId = Math.max(...response.pairedTileIds);
                         console.log(`Center tile detected as ID: ${centerTileId}`);
+                        createTileLayout();
                     }
                     initializeITiles();
                 }
@@ -505,10 +592,18 @@
                 if (puzzleSolved) return;
                 
                 const tileId = response.tileId;
-                touchCount++;
-                
+
                 showITilesActivity();
-                updateTileVisual(tileId);
+                flashLayoutTile(tileId);
+
+                // While arranging, a touch only identifies the tile:
+                // it flashes on screen and on the floor, the puzzle stays put
+                if (isArranging()) {
+                    triggerTileFeedback(tileId);
+                    return;
+                }
+
+                touchCount++;
                 lastTileSpan.textContent = `#${tileId}`;
                 
                 console.log(`Touch event: tileId=${tileId}, raw response:`, response);
@@ -529,18 +624,20 @@
                     const totalLayers = parseInt(puzzleContainer.getAttribute('layers') || '3');
                     const nextLayer = (currentLayer % totalLayers) + 1;
                     
-                    puzzleContainer.switchLayer(nextLayer);
+                    // Update the layer UI first so the centre tile always
+                    // responds, even if the puzzle images failed to load
                     activeLayerSpan.textContent = nextLayer;
                     layerControls.setActiveLayer(nextLayer);
-                    updateRotationDisplay();
+                    try {
+                        puzzleContainer.switchLayer(nextLayer);
+                        updateRotationDisplay();
+                    } catch (err) {
+                        console.warn('switchLayer failed (puzzle not loaded?):', err);
+                    }
                     
-                    // Visual feedback - white flash for layer switch
-                    bleManager.triggerLight(
-                        TileColor.WHITE,
-                        TIMEOUT_DELAY.SEC_1,
-                        0, 0,
-                        tileId
-                    );
+                    // Visual feedback - brief colour flash on the centre,
+                    // then back to its steady white
+                    flashCenter(tileId, nextLayer);
                     
                     console.log(`Center tile ${tileId} touched: switched to layer ${nextLayer}`);
                 }
@@ -550,15 +647,63 @@
             });
         }
 
-        function createTileVisual() {
-            tileVisual.innerHTML = '';
-            // Create 7 tile indicators (6 outer + 1 center)
-            for (let i = 1; i <= 7; i++) {
-                const bar = document.createElement('div');
-                bar.className = 'tile-indicator';
-                bar.dataset.tile = i;
-                tileVisual.appendChild(bar);
+        // Draw the controller as 7 pointy-top hexes: centre + 6 around it,
+        // each outlined in its tile colour and labelled with its tile number.
+        function createTileLayout() {
+            const R = 58;                          // hex centre-to-corner
+            const pitch = Math.sqrt(3) * R;        // centre-to-centre distance
+            const drawR = R * 0.9;                 // small gap between hexes
+
+            const hexPoints = (cx, cy) => {
+                const pts = [];
+                for (let k = 0; k < 6; k++) {
+                    const a = (Math.PI / 180) * (60 * k - 90);   // pointy top
+                    pts.push(`${(cx + drawR * Math.cos(a)).toFixed(1)},${(cy + drawR * Math.sin(a)).toFixed(1)}`);
+                }
+                return pts.join(' ');
+            };
+
+            const cells = [{ id: centerTileId, x: 0, y: 0, color: CENTER_COLOR.css }];
+            for (let id = 1; id <= 6; id++) {
+                const a = (Math.PI / 180) * TILE_SLOT_ANGLE[id];
+                cells.push({ id, x: pitch * Math.cos(a), y: pitch * Math.sin(a), color: TILE_COLORS[id].css });
             }
+
+            tileLayoutSvg.innerHTML = cells.map(c => `
+                <g style="--c:${c.color}">
+                    <polygon class="hex" data-tile="${c.id}" points="${hexPoints(c.x, c.y)}"></polygon>
+                    <text class="hex-label" x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}">${c.id}</text>
+                </g>`).join('');
+        }
+
+        function flashLayoutTile(tileId) {
+            const hex = tileLayoutSvg.querySelector(`.hex[data-tile="${tileId}"]`);
+            if (!hex) return;
+            hex.classList.add('active');
+            setTimeout(() => hex.classList.remove('active'), 300);
+        }
+
+        function isArranging() {
+            return document.body.classList.contains('arranging');
+        }
+
+        function openLayout() {
+            document.body.classList.add('arranging');
+            tileLayout.classList.remove('hidden');
+            setButton(layoutBtn, 'fa-solid fa-puzzle-piece', 'Load Puzzle');
+            if (tilesPaired) {
+                assignTileColors();
+                startLightRefresh();
+            }
+        }
+
+        function loadPuzzle() {
+            document.body.classList.remove('arranging');
+            tileLayout.classList.add('hidden');
+            setButton(layoutBtn, 'fa-solid fa-border-all', 'Tile Layout');
+            // Tiles go dark once arranged; a step only gives a brief flash
+            stopLightRefresh();
+            if (tilesPaired) bleManager.turnOffLight(SELECT_ITILE.ALL).catch(console.error);
         }
 
         async function connectITiles() {
@@ -609,10 +754,17 @@
                 
                 await bleManager.queryPairedTiles();
                 
-                // Assign rainbow colors to outer tiles (1-6) after a short delay
+                // Light every tile in its own colour and show the layout,
+                // so the controller can be arranged to match the screen
                 await new Promise(r => setTimeout(r, 1000));
-                await assignTileColors();
-                
+                tilesPaired = true;
+                if (isArranging()) {
+                    await assignTileColors();
+                    startLightRefresh();
+                } else {
+                    openLayout();
+                }
+
                 setButton(pairBtn, 'fa-solid fa-check', 'Paired');
                 pairBtn.classList.add('done');
                 
@@ -624,23 +776,12 @@
             }
         }
 
-        // Rainbow colors for tiles at 0°, 60°, 120°, 180°, 240°, 300°
-        const tileRainbowColors = {
-            1: new TileColor(153, 0, 0),      // Red       (0°)
-            2: new TileColor(153, 77, 0),      // Orange    (60°)
-            3: new TileColor(153, 153, 0),     // Yellow    (120°)
-            4: new TileColor(0, 153, 0),       // Green     (180°)
-            5: new TileColor(0, 0, 153),       // Blue      (240°)
-            6: new TileColor(75, 0, 130),      // Indigo    (300°)
-        };
-
         async function assignTileColors() {
             try {
                 for (let tileId = 1; tileId <= 6; tileId++) {
-                    const color = tileRainbowColors[tileId];
                     await bleManager.triggerLight(
-                        color,
-                        TIMEOUT_DELAY.SEC_30,
+                        TILE_COLORS[tileId].tile,
+                        LIGHT_HOLD,
                         0, 0,
                         tileId
                     );
@@ -648,15 +789,34 @@
                 }
                 // Center tile gets white
                 await bleManager.triggerLight(
-                    TileColor.WHITE,
-                    TIMEOUT_DELAY.SEC_30,
+                    CENTER_COLOR.tile,
+                    LIGHT_HOLD,
                     0, 0,
-                    7
+                    centerTileId
                 );
-                console.log('Rainbow colors assigned to tiles');
+                console.log('Tile colours assigned');
             } catch (error) {
                 console.error('Error assigning tile colors:', error);
             }
+        }
+
+        // Keep the tiles lit while playing (each light times out after 255 s)
+        function startLightRefresh() {
+            stopLightRefresh();
+            lightRefreshTimer = setInterval(() => {
+                if (tilesPaired && !puzzleSolved && isArranging()) assignTileColors();
+            }, LIGHT_REFRESH_MS);
+        }
+
+        function stopLightRefresh() {
+            if (lightRefreshTimer) clearInterval(lightRefreshTimer);
+            lightRefreshTimer = null;
+        }
+
+        async function flashCenter(tileId, layer) {
+            const flash = TILE_COLORS[((layer - 1) % 6) + 1].tile;
+            // 1 s flash in the new layer's colour, then the light goes off
+            await bleManager.triggerLight(flash, TIMEOUT_DELAY.SEC_1, 0, 0, tileId);
         }
 
         function initializeITiles() {
@@ -668,15 +828,6 @@
         function showITilesActivity() {
             iTilesIndicator.classList.add('active');
             setTimeout(() => iTilesIndicator.classList.remove('active'), 200);
-        }
-
-        function updateTileVisual(tileId) {
-            document.querySelectorAll('.tile-indicator').forEach(bar => bar.classList.remove('active'));
-            const activeBar = document.querySelector(`[data-tile="${tileId}"]`);
-            if (activeBar) {
-                activeBar.classList.add('active');
-                setTimeout(() => activeBar.classList.remove('active'), 300);
-            }
         }
 
         function rotateToAngle(targetAngle) {
@@ -751,21 +902,24 @@
         }
 
         async function triggerTileFeedback(tileId) {
-            // Flash the tile brighter, then restore its assigned color
+            // Flash the tile for 1 s; the light switches itself off after
             await bleManager.triggerLight(
                 TileColor.WHITE,
                 TIMEOUT_DELAY.SEC_1,
                 0, 0,
                 tileId
             );
-            
-            // Restore assigned color after flash
+
+            // Lights are off during play: nothing to restore
+            if (!isArranging()) return;
+
+            // While arranging, restore the tile's colour after the flash
             setTimeout(async () => {
-                const color = tileRainbowColors[tileId];
+                const color = TILE_COLORS[tileId]?.tile;
                 if (color) {
                     await bleManager.triggerLight(
                         color,
-                        TIMEOUT_DELAY.SEC_30,
+                        LIGHT_HOLD,
                         0, 0,
                         tileId
                     );
@@ -793,6 +947,8 @@
             setTimeout(() => {
                 layerControls.hide();
                 iTilesInfo.classList.add('hidden');
+                stopLightRefresh();
+                layoutBtn.style.display = 'none';
                 shareButton.show();
             }, 2000);
 
