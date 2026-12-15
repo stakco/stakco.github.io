@@ -3,178 +3,197 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="https://cdn.stakcos.com/images/main_icon_hexagon_1813x2085.png">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <title>Wedding Puzzles — Case Study — Stakco</title>
+<meta name="description" content="How Stakco made 84 custom paper puzzles for a wedding in India, each printed with a unique photo of the couple, hand-assembled in Singapore and shipped.">
+<link rel="canonical" href="https://stakcos.com/case-studies/wedding">
+<meta name="theme-color" content="#FDFAF6">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Stakco">
+<meta property="og:title" content="84 custom puzzles for a wedding in India — Stakco">
+<meta property="og:description" content="How Stakco made 84 custom paper puzzles for a wedding in India, each printed with a unique photo of the couple, hand-assembled in Singapore and shipped.">
+<meta property="og:url" content="https://stakcos.com/case-studies/wedding">
+<meta property="og:image" content="https://stakcos.com/case-studies/wedding-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The wedding couple and guests holding their custom Stakco Paper puzzles">
+<meta property="og:locale" content="en_SG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="84 custom puzzles for a wedding in India — Stakco">
+<meta name="twitter:description" content="How Stakco made 84 custom paper puzzles for a wedding in India, each printed with a unique photo of the couple, hand-assembled in Singapore and shipped.">
+<meta name="twitter:image" content="https://stakcos.com/case-studies/wedding-og.jpg">
+<meta name="twitter:image:alt" content="The wedding couple and guests holding their custom Stakco Paper puzzles">
+<link rel="icon" href="https://cdn.stakcos.com/images/main_icon_hexagon_1813x2085.png">
+<link rel="apple-touch-icon" href="https://cdn.stakcos.com/images/main_icon_hexagon_1813x2085.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="/stakco-site.css">
 <style>
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-html, body { overflow-x:hidden; }
 :root {
-  --cream:#FDFAF6; --cream2:#f2ece4; --ink:#3C2F38; --ink2:#4a3c44;
-  --ink3:#8a7e85; --ink4:#b8a8b0; --card:#ffffff; --pink:#B83267;
-  --amber:#D4984F; --orange:#D4984F; --border:rgba(60,47,56,0.08);
-  --border2:rgba(60,47,56,0.13); --r:14px;
-  --shadow:0 2px 16px rgba(60,47,56,0.07); --shadow-md:0 6px 28px rgba(60,47,56,0.1);
-  --accent:#c87a1a;
+  --cream:#FDFAF6; --cream2:#f2ece4; --ink:#3C2F38; --ink2:#4f4249;
+  --ink3:#7d7178; --ink4:#a89aa2; --accent:#9a7209; --amber:#D4984F;
+  --surface:rgba(255,255,255,0.72); --surface-hover:rgba(255,248,236,0.9);
+  --side-w:260px; --gutter:clamp(24px, 3vw, 56px); --bar-b:82px;
 }
-body { font-family:'Mont',sans-serif; background:var(--cream); color:var(--ink); line-height:1.6; font-size:16px; -webkit-font-smoothing:antialiased; }
+body { font-family:'Mont',sans-serif; background:var(--cream); color:var(--ink); line-height:1.6; font-size:16px; -webkit-font-smoothing:antialiased; user-select:none; -webkit-user-select:none; }
+img { -webkit-user-drag:none; }
 
-/* ── Layout ──────────────────────────────────────────────── */
-.page-wrap { max-width:1180px; margin:0 auto; padding:0 40px; display:grid; grid-template-columns:200px 1fr; gap:48px; }
-.side-pane { position:sticky; top:76px; align-self:start; padding-top:32px; }
-.main-col { max-width:780px; }
+/* ── Floating side pane, pinned to the left edge (rule 32) ─────── */
+.cs-side {
+  position:fixed; z-index:20; left:12px; top:calc(var(--bar-b) + 12px); width:var(--side-w);
+  padding:18px 12px; border-radius:14px;
+  background:rgba(250,248,244,0.6);
+  backdrop-filter:blur(18px) saturate(170%); -webkit-backdrop-filter:blur(18px) saturate(170%);
+  border:1px solid rgba(255,255,255,0.5);
+  box-shadow:0 8px 28px rgba(30,20,28,0.10), 0 1px 0 rgba(60,47,56,0.05);
+}
+.cs-side-back {
+  display:flex; align-items:center; gap:8px; padding:8px 14px; margin-bottom:14px;
+  font-size:0.95rem; font-weight:700; color:var(--ink2); text-decoration:none; border-radius:10px;
+  transition:background-color .2s, color .2s;
+}
+.cs-side-back:hover { background:rgba(60,47,56,0.06); color:var(--ink); }
+.cs-side-back i { font-size:0.8rem; }
+.cs-side-label {
+  display:block; padding:0 14px; margin-bottom:8px;
+  font-size:0.72rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink4);
+}
+.cs-side ul { list-style:none; display:flex; flex-direction:column; gap:2px; }
+.cs-side ul a {
+  display:block; padding:10px 14px; border-radius:10px;
+  font-size:1.02rem; line-height:1.35; color:var(--ink3); text-decoration:none;
+  transition:background-color .25s, color .25s;
+}
+.cs-side ul a:hover { background:rgba(60,47,56,0.05); color:var(--ink); }
+.cs-side ul a[aria-current="true"] { background:rgba(60,47,56,0.09); color:var(--accent); font-weight:700; }
 
-/* ── Side pane nav ───────────────────────────────────────── */
-.side-nav { list-style:none; }
-.side-nav li { margin-bottom:2px; }
-.side-nav a {
-  display:block; padding:7px 14px; font-size:0.75rem; color:var(--ink3);
-  text-decoration:none; border-radius:8px; border-left:2px solid transparent;
-  transition:all 0.15s; line-height:1.4;
-}
-.side-nav a:hover { color:var(--ink); background:rgba(60,47,56,0.03); }
-.side-nav a.active { color:var(--accent); border-left-color:var(--accent); background:rgba(200,122,26,0.05); font-weight:700; }
-.side-nav-label {
-  font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em;
-  color:var(--ink4); padding:0 14px; margin-bottom:10px; display:block;
-}
-.side-nav-back {
-  display:inline-flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:700;
-  color:var(--ink3); text-decoration:none; padding:0 14px; margin-bottom:20px;
-  transition:color 0.15s;
-}
-.side-nav-back:hover { color:var(--ink); }
-.side-nav-back i { font-size:0.6rem; }
+/* ── Main column: everything right of the pane ─────────────────── */
+.cs-main { position:relative; z-index:1; padding:0 var(--gutter) 0 calc(12px + var(--side-w) + var(--gutter)); }
+.cs-inner { max-width:1440px; margin:0 auto; }
 
-/* ── Breadcrumb ──────────────────────────────────────────── */
-.breadcrumb { padding:20px 0 0; font-size:0.72rem; color:var(--ink4); }
-.breadcrumb a { color:var(--ink3); text-decoration:none; }
-.breadcrumb a:hover { color:var(--ink); }
-.breadcrumb span { margin:0 6px; }
-
-/* ── Page header ─────────────────────────────────────────── */
-.cs-header { padding:28px 0 0; }
-.cs-product-badge {
-  display:inline-flex; align-items:center; gap:6px;
-  font-size:0.62rem; font-weight:700; text-transform:uppercase;
-  letter-spacing:0.08em; padding:5px 14px; border-radius:999px;
-  margin-bottom:16px;
-  background:rgba(200,122,26,0.1); color:var(--accent);
+/* Each screen fills the view under the app bar (rules 1, 2, 36) */
+.cs-screen {
+  min-height:calc(100vh - var(--bar-b));
+  display:flex; flex-direction:column; justify-content:center;
+  padding-block:clamp(16px, 3.5vh, 44px);
+  scroll-margin-top:var(--bar-b);
 }
-.cs-header h1 {
-  font-size:2.2rem; font-weight:900; line-height:1.15;
-  letter-spacing:-0.01em; margin-bottom:12px;
-}
-.cs-header .lead {
-  font-size:0.95rem; color:var(--ink2); line-height:1.65; max-width:600px; margin-bottom:24px;
-}
-.cs-date { font-size:0.72rem; color:var(--ink4); margin-bottom:24px; display:block; }
-
-/* ── Hero image ──────────────────────────────────────────── */
-.cs-hero {
-  width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:12px;
-  margin-bottom:40px; border:1px solid var(--border);
+.cs-screen h2 {
+  font-size:clamp(1.6rem, 4.4vh, 2.5rem); font-weight:900; line-height:1.15; letter-spacing:-0.01em;
+  margin-bottom:clamp(16px, 3vh, 32px); max-width:34ch;
 }
 
-/* ── Section styles ──────────────────────────────────────── */
-.cs-section { margin-bottom:40px; scroll-margin-top:80px; }
-.cs-section h2 {
-  font-size:1.15rem; font-weight:900; margin-bottom:12px; line-height:1.3;
-}
-.cs-section p {
-  font-size:0.9rem; color:var(--ink2); line-height:1.7; margin-bottom:14px;
-}
-.cs-section p strong { color:var(--ink); }
-
-/* ── Stats row ───────────────────────────────────────────── */
-.cs-stats {
-  display:flex; gap:18px; flex-wrap:wrap; margin:24px 0;
-  padding:18px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border);
-}
-.cs-stat { display:flex; flex-direction:column; min-width:100px; }
-.cs-stat-val {
-  font-family:'JetBrains Mono',monospace; font-size:1.3rem; font-weight:700;
-  color:var(--ink); line-height:1.2;
-}
-.cs-stat-label { font-size:0.7rem; color:var(--ink3); margin-top:2px; }
-
-/* ── Tech tags ───────────────────────────────────────────── */
-.cs-tech { display:flex; flex-wrap:wrap; gap:6px; margin:18px 0; }
-.cs-tech span {
-  font-size:0.68rem; font-weight:700; padding:4px 12px;
-  border-radius:999px; background:var(--cream2);
-  border:1px solid var(--border2); color:var(--ink3);
+/* Keyword highlight: a soft amber marker, calm not loud (rule 44) */
+.kw {
+  color:var(--ink); font-weight:700;
+  background:linear-gradient(transparent 60%, rgba(212,152,79,0.30) 60%);
+  padding:0 2px; border-radius:2px;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone;
 }
 
-/* ── Quote ────────────────────────────────────────────────── */
-.cs-quote {
-  background:var(--cream2); border-radius:10px; padding:20px 24px;
-  margin:24px 0; border-left:3px solid var(--accent);
+/* ── Screen 1: overview ────────────────────────────────────────── */
+.ov { display:grid; grid-template-columns:minmax(0, 0.85fr) minmax(0, 1.3fr); gap:clamp(28px, 3.4vw, 64px); align-items:center; }
+.badge {
+  display:inline-flex; align-items:center; gap:8px; width:max-content;
+  padding:6px 16px; border-radius:999px; margin-bottom:clamp(12px, 2.4vh, 22px);
+  font-size:0.78rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;
+  background:rgba(154,114,9,0.1); color:var(--accent);
 }
-.cs-quote p { font-size:0.88rem; color:var(--ink2); font-style:italic; line-height:1.65; margin-bottom:8px; }
-.cs-quote cite { font-size:0.75rem; font-weight:700; color:var(--ink3); font-style:normal; }
-
-/* ── Prev / Next navigation ──────────────────────────────── */
-.cs-prev-next {
-  display:grid; grid-template-columns:1fr 1fr; gap:16px;
-  margin:48px 0 40px; padding-top:32px; border-top:1px solid var(--border);
+.badge i { font-size:0.42rem; }
+.ov h1 { font-size:clamp(2.1rem, 6.4vh, 3.7rem); font-weight:900; line-height:1.08; letter-spacing:-0.015em; margin-bottom:clamp(12px, 2.4vh, 22px); }
+.ov .lead { font-size:clamp(1.05rem, 2.5vh, 1.4rem); color:var(--ink2); line-height:1.6; max-width:40ch; margin-bottom:clamp(16px, 3vh, 30px); }
+.facts { display:flex; flex-wrap:wrap; gap:8px; }
+.facts span {
+  display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 14px; border-radius:999px;
+  font-size:0.9rem; font-weight:700; color:var(--ink2); background:rgba(60,47,56,0.06);
 }
-.cs-pn-card {
-  display:flex; flex-direction:column; padding:20px 22px;
-  background:var(--card); border:1px solid var(--border); border-radius:12px;
-  text-decoration:none; color:inherit; transition:border-color 0.15s, box-shadow 0.15s;
-}
-.cs-pn-card:hover { border-color:var(--border2); box-shadow:var(--shadow); }
-.cs-pn-card.next { text-align:right; }
-.cs-pn-dir { font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--ink4); margin-bottom:6px; }
-.cs-pn-title { font-size:0.88rem; font-weight:700; color:var(--ink); line-height:1.3; }
-.cs-pn-product { font-size:0.68rem; color:var(--ink3); margin-top:4px; }
-
-/* ── CTA band ────────────────────────────────────────────── */
-.cta-band { background:var(--ink); border-radius:20px; padding:52px 56px; display:flex; align-items:center; justify-content:space-between; gap:32px; position:relative; overflow:hidden; margin-bottom:40px; }
-.cta-band::before { content:''; position:absolute; top:0; right:0; width:360px; height:100%; background:radial-gradient(ellipse at right,rgba(212,152,79,0.15) 0%,transparent 70%); pointer-events:none; }
-.cta-band-text h2 { font-size:1.7rem; font-weight:900; color:#fff; line-height:1.2; margin-bottom:10px; }
-.cta-band-text p { font-size:0.88rem; color:rgba(255,255,255,0.55); }
-.cta-band-actions { display:flex; flex-direction:column; gap:10px; flex-shrink:0; }
-.cta-btn-primary { font-family:'Mont',sans-serif; font-size:0.88rem; font-weight:700; padding:13px 28px; border-radius:10px; background:#fff; color:var(--ink); text-decoration:none; text-align:center; transition:opacity 0.15s; display:block; white-space:nowrap; }
-.cta-btn-primary:hover { opacity:0.9; }
-.cta-btn-ghost { font-family:'Mont',sans-serif; font-size:0.82rem; font-weight:700; padding:11px 24px; border-radius:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:rgba(255,255,255,0.85); text-decoration:none; text-align:center; transition:background 0.15s; display:block; white-space:nowrap; }
-.cta-btn-ghost:hover { background:rgba(255,255,255,0.14); }
-
-/* ── Footer ──────────────────────────────────────────────── */
-.footer { padding:28px 0; text-align:center; font-size:0.7rem; color:var(--ink4); line-height:1.9; }
-.footer a { color:var(--ink3); text-decoration:none; }
-.footer a:hover { color:var(--ink); }
-
-/* ── Reveal ──────────────────────────────────────────────── */
-.reveal { opacity:0; transform:translateY(16px); transition:opacity 0.5s ease, transform 0.5s ease; }
-.reveal.visible { opacity:1; transform:none; }
-
-/* ── Responsive ──────────────────────────────────────────── */
-@media (max-width:900px) {
-  .page-wrap { grid-template-columns:1fr; gap:0; padding:0 20px; }
-  .side-pane { display:none; }
-  .cs-header h1 { font-size:1.7rem; }
-  .cs-stats { gap:14px; }
-  .cs-prev-next { grid-template-columns:1fr; }
-  .cs-pn-card.next { text-align:left; }
-  .cta-band { flex-direction:column; padding:36px 28px; border-radius:14px; text-align:center; }
-  .cta-band-actions { width:100%; }
-  .cta-btn-primary,.cta-btn-ghost { width:100%; display:block; }
+.facts i { font-size:0.85rem; color:var(--amber); }
+.ov-photo.soft { box-shadow:none; border-radius:0; }
+.ov-photo {
+  width:100%; aspect-ratio:16/9; max-height:calc(100vh - var(--bar-b) - 80px);
+  object-fit:cover; border-radius:18px; display:block;
+  box-shadow:0 18px 48px rgba(30,20,28,0.16);
 }
 
-@media print {
-  .side-pane, .cs-prev-next, .cta-band { display:none; }
-  .page-wrap { grid-template-columns:1fr; }
+/* ── Screen 2: how it works ────────────────────────────────────── */
+.cards { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:clamp(14px, 1.6vw, 24px); align-items:stretch; }
+.card {
+  padding:clamp(18px, 3.4vh, 36px) clamp(20px, 1.8vw, 30px); border-radius:18px;
+  background:var(--surface); box-shadow:0 6px 24px rgba(30,20,28,0.07);
+  transition:background-color .25s;
 }
+.card:hover { background:var(--surface-hover); }
+.card-head { display:flex; align-items:center; gap:12px; margin-bottom:clamp(8px, 1.6vh, 14px); }
+.card-ic {
+  flex:none; width:clamp(40px, 6vh, 52px); height:clamp(40px, 6vh, 52px); border-radius:12px;
+  display:grid; place-items:center; font-size:clamp(1rem, 2.4vh, 1.3rem);
+  background:rgba(212,152,79,0.16); color:#a0661f;
+}
+.card-head small { display:block; font-size:0.78rem; font-weight:700; letter-spacing:0.1em; color:var(--ink4); }
+.card-head h3 { font-size:clamp(1.1rem, 2.8vh, 1.45rem); font-weight:900; line-height:1.2; }
+.card p { font-size:clamp(0.98rem, 2.3vh, 1.2rem); color:var(--ink2); line-height:1.6; }
+
+.built { display:flex; align-items:center; gap:10px; margin-top:clamp(16px, 3.2vh, 32px); flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+.built-label { flex:none; font-size:0.78rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink4); margin-right:4px; }
+.built span:not(.built-label) {
+  flex:0 1 auto; justify-content:center; display:inline-flex; align-items:center; height:36px; padding:0 14px; border-radius:999px;
+  font-size:0.9rem; font-weight:700; color:var(--ink3); background:rgba(60,47,56,0.06); white-space:nowrap;
+}
+
+/* ── Screen 3: feedback, delivery, contact ──────────────────── */
+.impact { display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr); gap:clamp(14px, 1.6vw, 24px); align-items:stretch; }
+.quote { padding:clamp(22px, 4vh, 44px) clamp(24px, 2.4vw, 44px); border-radius:18px; background:var(--surface); box-shadow:0 6px 24px rgba(30,20,28,0.07); }
+.quote .qmark { font-size:clamp(1.4rem, 3.4vh, 2rem); color:rgba(212,152,79,0.6); margin-bottom:clamp(6px, 1.4vh, 12px); display:block; }
+.quote p { font-size:clamp(1.1rem, 2.9vh, 1.55rem); line-height:1.5; color:var(--ink); }
+.quote cite { display:block; margin-top:clamp(12px, 2.2vh, 20px); font-style:normal; font-size:0.95rem; font-weight:700; color:var(--ink3); }
+.trial { display:flex; flex-direction:column; padding:clamp(22px, 4vh, 40px) clamp(22px, 2vw, 36px); border-radius:18px; background:linear-gradient(140deg, rgba(212,152,79,0.16), rgba(212,152,79,0.06)); }
+.trial .card-head h3 { font-size:clamp(1.1rem, 2.8vh, 1.45rem); }
+.trial-status { margin-top:auto; align-self:flex-start; display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 14px; border-radius:999px; font-size:0.9rem; font-weight:700; color:#7a5a06; background:rgba(255,255,255,0.6); }
+.trial p { margin-bottom:16px; }
+.trial p { font-size:clamp(0.98rem, 2.3vh, 1.2rem); color:var(--ink2); line-height:1.6; }
+
+.end-row { display:grid; grid-template-columns:1fr; margin-top:clamp(14px, 2.4vh, 24px); }
+.contact {
+  display:flex; align-items:center; justify-content:space-between; gap:16px; padding:clamp(16px, 2.6vh, 24px) clamp(18px, 2vw, 28px); border-radius:16px;
+  background:rgba(60,47,56,0.06);
+}
+.contact b { display:block; font-size:clamp(1.1rem, 2.6vh, 1.35rem); font-weight:900; }
+.contact div span { display:block; font-size:0.95rem; color:var(--ink3); margin-top:2px; }
+.contact a {
+  flex:none; padding:11px 20px; border-radius:10px; line-height:1;
+  font-size:0.95rem; font-weight:700; text-decoration:none;
+  background:rgba(154,114,9,0.14); color:#7a5a06; transition:background-color .2s;
+}
+.contact a:hover { background:rgba(154,114,9,0.22); }
+
+/* Footer sits on the bottom edge of the last screen (rules 5, 18) */
+.cs-screen.last { justify-content:flex-start; }
+.cs-screen.last > .end-body { flex:1; display:flex; flex-direction:column; justify-content:center; }
+.cs-screen.last .sk-footer { padding:18px 0 4px; }
+
+/* Gentle fade-in, no movement */
+.fade { opacity:0; transition:opacity .6s ease; }
+.fade.in { opacity:1; }
+@media (prefers-reduced-motion: reduce) { .fade { opacity:1; transition:none; } }
+
+/* ── Smaller laptops: narrower pane ────────────────────────────── */
+@media (max-width:1280px) { :root { --side-w:220px; } .cs-side ul a { font-size:0.96rem; } }
+
+/* ── Phones / tablets: no pane, normal stacking ────────────────── */
+@media (max-width:1000px) {
+  .cs-side { display:none; }
+  .cs-main { padding:0 20px; }
+  .cs-screen { min-height:0; padding-block:28px; }
+  .ov, .cards, .impact, .end-row { grid-template-columns:1fr; }
+  .ov-photo { max-height:none; }
+  .ov h1 { font-size:1.95rem; }
+  .cs-screen.last > .end-body { flex:none; }
+}
+@media print { .cs-side { display:none; } .cs-main { padding:0 24px; } .cs-screen { min-height:0; } }
 </style>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/stakco-polish.css?v=2026111201">
 </head>
 <body>
 
-<!-- Nav -->
 <nav class="site-nav">
   <div class="site-nav-inner">
     <a href="/" class="site-nav-brand">
@@ -191,143 +210,185 @@ body { font-family:'Mont',sans-serif; background:var(--cream); color:var(--ink);
   </div>
 </nav>
 
-<div class="page-wrap">
+<aside class="cs-side" aria-label="On this page">
+  <a href="/case-studies/" class="cs-side-back"><i class="fa-solid fa-arrow-left"></i> All case studies</a>
+  <span class="cs-side-label">On this page</span>
+  <ul>
+    <li><a href="#overview" aria-current="true">Overview</a></li>
+    <li><a href="#how">How it was made</a></li>
+    <li><a href="#feedback">Feedback</a></li>
+  </ul>
+</aside>
 
-  <!-- ═══ SIDE PANE ═══════════════════════════════════════════ -->
-  <aside class="side-pane">
-    <a href="/case-studies/" class="side-nav-back"><i class="fa-solid fa-arrow-left"></i> All case studies</a>
-    <span class="side-nav-label">On this page</span>
-    <ul class="side-nav">
-      <li><a href="#overview" class="active">Overview</a></li>
-      <li><a href="#automation">Automation meets craft</a></li>
-      <li><a href="#printing">Printing &amp; assembly</a></li>
-      <li><a href="#technology">Technology</a></li>
-      <li><a href="#feedback">Feedback</a></li>
-    </ul>
-  </aside>
+<main class="cs-main">
+  <div class="cs-inner">
 
-  <!-- ═══ MAIN CONTENT ═══════════════════════════════════════ -->
-  <div class="main-col">
-
-    <nav class="breadcrumb">
-      <a href="/">Stakco</a><span>›</span>
-      <a href="/case-studies/">Case Studies</a><span>›</span>
-      Wedding Puzzles
-    </nav>
-
-    <div class="cs-header">
-      <span class="cs-product-badge"><i class="fa-solid fa-circle" style="font-size:0.4rem;"></i> Stakco Paper</span>
-      <h1>84 custom puzzles for a wedding in India</h1>
-      <p class="lead">For a client's wedding celebration, we produced 84 individual Stakco Paper puzzles — each featuring a unique custom image from the couple's memories — designed, printed, assembled by hand, and shipped from Singapore to India.</p>
-      <span class="cs-date"><i class="fa-regular fa-calendar"></i> &ensp;2024 · Singapore → India</span>
-    </div>
-
-    <img src="https://cdn.stakcos.com/media/case-study/wedding_case_study.jpg" alt="84 custom wedding puzzles" class="cs-hero reveal">
-
-    <!-- Stats -->
-    <div class="cs-stats reveal" id="overview">
-      <div class="cs-stat">
-        <div class="cs-stat-val">84</div>
-        <div class="cs-stat-label">Custom puzzles</div>
+    <!-- ═══ 1. Overview ═══════════════════════════════════════ -->
+    <section class="cs-screen" id="overview">
+      <div class="ov">
+        <div>
+          <span class="badge"><i class="fa-solid fa-circle"></i> Stakco Paper</span>
+          <h1>84 custom puzzles for a wedding in India</h1>
+          <p class="lead"><span class="kw">84 Stakco Paper puzzles</span>, each with a <span class="kw">unique photo</span> from the couple's memories, <span class="kw">hand-assembled</span> in Singapore and shipped to India.</p>
+          <div class="facts">
+            <span><i class="fa-solid fa-hand"></i> Handcrafted</span>
+            <span><i class="fa-solid fa-location-dot"></i> India, 2024</span>
+          </div>
+        </div>
+        <img class="ov-photo soft fade" src="https://cdn.stakcos.com/media/case-study/wedding_case_study.jpg" alt="The wedding couple and guests holding their custom Stakco Paper puzzles">
       </div>
-      <div class="cs-stat">
-        <div class="cs-stat-val">100%</div>
-        <div class="cs-stat-label">Handcrafted</div>
+    </section>
+
+    <!-- ═══ 2. How it was made ════════════════════════════════ -->
+    <section class="cs-screen" id="how">
+      <h2>One memory per puzzle, made by hand</h2>
+      <div class="cards">
+        <div class="card fade">
+          <div class="card-head"><span class="card-ic"><i class="fa-solid fa-image"></i></span><div><small>01</small><h3>Personal</h3></div></div>
+          <p>Every puzzle carries a <span class="kw">different photo</span> chosen from the <span class="kw">couple's memories</span>, so no two gifts are the same.</p>
+        </div>
+        <div class="card fade">
+          <div class="card-head"><span class="card-ic"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div><small>02</small><h3>Automated</h3></div></div>
+          <p>Our <span class="kw">in-house tooling</span> turned all 84 photos into <span class="kw">print-ready puzzles in one pass</span>.</p>
+        </div>
+        <div class="card fade">
+          <div class="card-head"><span class="card-ic"><i class="fa-solid fa-hands"></i></span><div><small>03</small><h3>Hand-finished</h3></div></div>
+          <p><span class="kw">Professionally printed</span>, then <span class="kw">assembled by hand</span> and checked at our Singapore workspace.</p>
+        </div>
       </div>
-      <div class="cs-stat">
-        <div class="cs-stat-val">India</div>
-        <div class="cs-stat-label">Delivery destination</div>
+      <div class="built">
+        <span class="built-label">Built with</span>
+        <span>Stakco Paper</span>
+        <span>Custom photos</span>
+        <span>Professional printing</span>
+        <span>Hand assembly</span>
+        <span>Quality control</span>
       </div>
-    </div>
+    </section>
 
-    <!-- Section: Automation -->
-    <div class="cs-section reveal" id="automation">
-      <h2>Automation meets craft</h2>
-      <p>
-        Our in-house <strong>Stakco CLI tool</strong> automated the entire pipeline — from image cropping and layer generation to printable PDF export. A post-processing script compiled all 84 puzzle assets in one pass.
-      </p>
-    </div>
-
-    <!-- Section: Printing -->
-    <div class="cs-section reveal" id="printing">
-      <h2>Precision printing and assembly</h2>
-      <p>
-        Transparent layers and cardboard backplates were produced by a professional printing supplier. Every puzzle was then <strong>assembled by hand</strong> at our workspace — each layer manually fed through the cutting machine, precisely aligned, and secured with eyelet pressing.
-      </p>
-    </div>
-
-    <!-- Section: Technology -->
-    <div class="cs-section reveal" id="technology">
-      <h2>Technology stack</h2>
-      <div class="cs-tech">
-        <span>Stakco CLI</span>
-        <span>Automated PDF Generation</span>
-        <span>Precision Printing</span>
-        <span>Manual Assembly</span>
-        <span>Eyelet Pressing</span>
-        <span>Quality Control</span>
+    <!-- ═══ 3. Feedback, delivery, contact ════════════════════ -->
+    <section class="cs-screen last" id="feedback">
+      <div class="end-body">
+        <h2>A memory guests could hold</h2>
+        <div class="impact">
+          <blockquote class="quote fade">
+            <i class="fa-solid fa-quote-left qmark"></i>
+            <p>Being able to convert a <span class="kw">memory</span> into an actual <span class="kw">physical gift</span> while also being a <span class="kw">fun and intuitive activity</span> for friends and family of <span class="kw">all ages</span> — Stakcos were a perfect fit!</p>
+            <cite>Soundarya Ramesh, Research Engineer, National University of Singapore</cite>
+          </blockquote>
+          <div class="trial fade">
+            <div class="card-head"><span class="card-ic"><i class="fa-solid fa-plane-departure"></i></span><div><small>2024</small><h3>Shipped to India</h3></div></div>
+            <p>Packed in Singapore and delivered to the <span class="kw">wedding celebration</span> in <span class="kw">India</span>.</p>
+            <span class="trial-status"><i class="fa-solid fa-gift"></i> Ready to gift</span>
+          </div>
+        </div>
+        <div class="end-row">
+          <div class="contact">
+            <div><b>Have a project in mind?</b><span>From classrooms to events, let's build it together.</span></div>
+            <a href="/contact/">Get in touch</a>
+          </div>
+        </div>
       </div>
-    </div>
+      <footer class="sk-footer"><b>Stakco</b> <span class="sk-sep">&middot;</span> <span>Stakco Paper &middot; Singapore</span><button type="button" class="sk-info" aria-label="Legal notes" data-note="Proprietary puzzle technology. Patent pending (SG 10202302289U)."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button> <span class="sk-sep">&middot;</span> <a href="https://play.stakcos.com">Play</a> <span class="sk-sep">&middot;</span> <a href="https://studio.stakcos.com">Studio</a> <span class="sk-sep">&middot;</span> <a href="https://shop.stakcos.com">Shop</a> <span class="sk-sep">&middot;</span> <a href="mailto:hello@stakcos.com">hello@stakcos.com</a></footer>
+    </section>
 
-    <!-- Section: Feedback -->
-    <div class="cs-section reveal" id="feedback">
-      <h2>Client feedback</h2>
-      <div class="cs-quote">
-        <p>"Being able to convert a memory into an actual physical gift while also being a fun and intuitive activity for friends and family of all ages — Stakcos were a perfect fit!"</p>
-        <cite>— Soundarya Ramesh, Research Engineer, National University of Singapore</cite>
-      </div>
-    </div>
-
-    <!-- ═══ PREV / NEXT ════════════════════════════════════════ -->
-    <div class="cs-prev-next">
-      <a href="awwa.html" class="cs-pn-card prev">
-        <span class="cs-pn-dir">← Previous case study</span>
-        <span class="cs-pn-title">Sensory puzzle room at AWWA School</span>
-        <span class="cs-pn-product">Stakco Light</span>
-      </a>
-      <!-- <a href="vivo.html" class="cs-pn-card next">
-        <span class="cs-pn-dir">Next case study</span>
-        <span class="cs-pn-title">Interactive puzzle showcase at Vivo Asia</span>
-        <span class="cs-pn-product">Stakco Paper</span>
-      </a> -->
-    </div>
-
-    <!-- CTA -->
-    <div class="cta-band reveal">
-      <div class="cta-band-text">
-        <h2>Have a project in mind?</h2>
-        <p>From educational installations to custom event puzzles — let's talk.</p>
-      </div>
-      <div class="cta-band-actions">
-        <a href="/contact/" class="cta-btn-primary">Get in touch</a>
-        <a href="/products/" class="cta-btn-ghost">Explore products</a>
-      </div>
-    </div>
-
-  </div><!-- /main-col -->
-</div><!-- /page-wrap -->
-
-<footer class="sk-footer"><b>Stakco</b> <span class="sk-sep">&middot;</span> <span>Stakco Pte. Ltd. Singapore</span><button type="button" class="sk-info" aria-label="Legal notes" data-note="Proprietary puzzle technology. Patent pending (SG 10202302289U)."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button> <span class="sk-sep">&middot;</span> <a href="https://play.stakcos.com">Play</a> <span class="sk-sep">&middot;</span> <a href="https://studio.stakcos.com">Studio</a> <span class="sk-sep">&middot;</span> <a href="https://shop.stakcos.com">Shop</a> <span class="sk-sep">&middot;</span> <a href="mailto:hello@stakcos.com">hello@stakcos.com</a></footer>
+  </div>
+</main>
 
 <script>
-const obs = new IntersectionObserver((entries) => {
-  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
-}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+(function () {
+  const nav = document.querySelector('.site-nav');
+  const screens = [...document.querySelectorAll('.cs-screen')];
+  const links = [...document.querySelectorAll('.cs-side ul a')];
+  const root = document.documentElement;
+  const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
-const sections = document.querySelectorAll('.cs-section, .cs-stats');
-const navLinks = document.querySelectorAll('.side-nav a');
-const sectionObs = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      navLinks.forEach(a => a.classList.remove('active'));
-      const id = e.target.id;
-      const link = document.querySelector(`.side-nav a[href="#${id}"]`);
-      if (link) link.classList.add('active');
+  // Bottom edge of the floating app bar (it sits 12px down).
+  const barB = () => Math.round(nav.getBoundingClientRect().height + 12);
+  const setBar = () => root.style.setProperty('--bar-b', barB() + 'px');
+  setBar();
+  if ('ResizeObserver' in window) new ResizeObserver(setBar).observe(nav);
+  window.addEventListener('resize', setBar);
+
+  const paged = () => window.innerWidth > 1000 && window.innerHeight >= 540;
+  const top = (el) => Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - barB()));
+  const maxY = () => document.documentElement.scrollHeight - window.innerHeight;
+
+  // Content blocks that must never be sliced by a screen edge (rule 2).
+  const blocks = () => [...document.querySelectorAll('.cs-screen h2, .ov > *, .card, .built, .quote, .trial, .end-row, .sk-footer')];
+
+  /* ↑/↓ and PgUp/PgDn: one screen at a time, landing under the app bar.
+     Inside a screen taller than the view, step to the first block the
+     bottom edge would cut, never a raw screen height. */
+  let target = null, clearT = 0;
+  function pageBy(dir) {
+    const pos = target ?? window.scrollY;
+    const view = window.innerHeight - barB();
+    const stops = screens.map(top);
+    let dest;
+    if (dir > 0) {
+      const next = stops.find((t) => t > pos + 4) ?? maxY();
+      if (next - pos <= view + 4) dest = next;
+      else {
+        const cut = blocks().map((b) => ({ t: top(b), h: b.offsetHeight }))
+          .find((b) => b.t > pos + 4 && b.t + b.h > pos + view);
+        dest = cut ? Math.min(cut.t, pos + view) : pos + view;
+      }
+    } else {
+      const prev = stops.filter((t) => t < pos - 4).pop() ?? 0;
+      dest = Math.max(prev, pos - view);
     }
+    dest = Math.min(Math.max(Math.round(dest), 0), maxY());
+    if (dest === Math.round(pos)) return;
+    target = dest;
+    clearTimeout(clearT);
+    clearT = setTimeout(() => { target = null; }, 900);
+    window.scrollTo({ top: dest, behavior: smooth });
+  }
+  window.addEventListener('scrollend', () => { target = null; });
+
+  document.addEventListener('keydown', (e) => {
+    const down = e.key === 'ArrowDown' || e.key === 'PageDown';
+    const up = e.key === 'ArrowUp' || e.key === 'PageUp';
+    if (!down && !up) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !paged()) return;
+    const t = e.target instanceof Element ? e.target : null;
+    if (t && t.closest('input, textarea, select, [contenteditable]')) return;
+    e.preventDefault();
+    pageBy(down ? 1 : -1);
   });
-}, { threshold: 0.3, rootMargin: '-80px 0px -50% 0px' });
-sections.forEach(s => { if (s.id) sectionObs.observe(s); });
+
+  // Side-pane links land each screen under the app bar.
+  links.forEach((a) => a.addEventListener('click', (e) => {
+    const el = document.querySelector(a.getAttribute('href'));
+    if (!el) return;
+    e.preventDefault();
+    history.replaceState(null, '', a.getAttribute('href'));
+    window.scrollTo({ top: top(el), behavior: smooth });
+  }));
+
+  // Mark the screen in view as current; the last one at the bottom.
+  function markCurrent() {
+    const y = window.scrollY + window.innerHeight * 0.4;
+    let i = 0;
+    screens.forEach((s, k) => { if (top(s) <= y) i = k; });
+    if (window.scrollY >= maxY() - 2) i = screens.length - 1;
+    links.forEach((a, k) => {
+      if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', markCurrent, { passive: true });
+  window.addEventListener('load', () => {
+    markCurrent();
+    if (location.hash) { const el = document.querySelector(location.hash); if (el) window.scrollTo({ top: top(el) }); }
+  });
+
+  // Fade in once visible.
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.15 });
+  document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+})();
 </script>
 <script>window.StakcoParticlesConfig = { count: 38, opacity: 0.3, speed: 0.85, fixed: true, zIndex: 0 };</script>
 <script src="https://cdn.stakcos.com/js/stakco-particles.js"></script>
