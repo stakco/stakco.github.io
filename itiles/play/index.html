@@ -333,6 +333,56 @@
                 width: 82vw;
             }
         }
+
+        /* End-of-game actions: Share and Play Again side by side */
+        .end-actions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .end-actions stakco-share-button {
+            position: static;
+            transform: none;
+        }
+
+        #playAgainBtn {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: var(--glass-bg);
+            border: 1px solid var(--primary-color);
+            color: #fff;
+            padding: 15px 22px;
+            border-radius: 25px;
+            font-family: 'Inter', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            backdrop-filter: blur(10px);
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        #playAgainBtn.show {
+            display: inline-flex;
+        }
+
+        #playAgainBtn:hover {
+            background: var(--primary-gradient);
+            box-shadow: var(--shadow-glow);
+        }
+
+        @media (max-width: 768px) {
+            #playAgainBtn {
+                padding: 12px 18px;
+                font-size: 16px;
+            }
+        }
     </style>
 </head>
 
@@ -383,7 +433,10 @@
     
     <stakco-layer-controls layers="3"></stakco-layer-controls>
 
-    <stakco-share-button label="Share Success!"></stakco-share-button>
+    <div class="end-actions">
+        <stakco-share-button label="Share Success!"></stakco-share-button>
+        <button id="playAgainBtn" type="button" title="Or step on the centre tile"><i class="fa-solid fa-rotate-right"></i><span>Play Again</span></button>
+    </div>
 
     <stakco-permission-prompt 
         title="Enable iTiles Access"
@@ -480,6 +533,7 @@
         const connectBtn = document.getElementById('connectBtn');
         const pairBtn = document.getElementById('pairBtn');
         const layoutBtn = document.getElementById('layoutBtn');
+        const playAgainBtn = document.getElementById('playAgainBtn');
 
         function setButton(btn, icon, label) {
             btn.innerHTML = `<i class="${icon}"></i><span>${label}</span>`;
@@ -531,6 +585,7 @@
             });
 
             shareButton.addEventListener('share-clicked', handleShare);
+            playAgainBtn.addEventListener('click', playAgain);
             
             connectBtn.addEventListener('click', connectITiles);
             pairBtn.addEventListener('click', pairITiles);
@@ -596,9 +651,16 @@
 
             // Touch event handler
             bleManager.onTouch((response) => {
-                if (puzzleSolved) return;
-                
                 const tileId = response.tileId;
+
+                // After a solve, the centre tile starts a new round
+                if (puzzleSolved) {
+                    if (tileId === centerTileId || tileId >= 7) {
+                        triggerTileFeedback(tileId);
+                        playAgain();
+                    }
+                    return;
+                }
 
                 const now = performance.now();
                 if (now - (lastTouchAt[tileId] || 0) < TOUCH_DEBOUNCE_MS) {
@@ -1005,6 +1067,7 @@
                 stopLightRefresh();
                 layoutBtn.style.display = 'none';
                 shareButton.show();
+                playAgainBtn.classList.add('show');
             }, 2000);
 
             // Animate all layers to zero
@@ -1030,6 +1093,44 @@
 
             // Final all-white flash
             await bleManager.triggerLight(TileColor.WHITE, TIMEOUT_DELAY.SEC_2, 0, 0, SELECT_ITILE.ALL);
+        }
+
+        // Reshuffle the same puzzle (new random angle per layer) and play again
+        function playAgain() {
+            if (!puzzleSolved) return;
+            puzzleSolved = false;
+            touchCount = 0;
+            Object.keys(lastTouchAt).forEach(k => delete lastTouchAt[k]);
+
+            shareButton.hide();
+            playAgainBtn.classList.remove('show');
+            layerControls.show();
+            iTilesInfo.classList.remove('hidden');
+            layoutBtn.style.display = '';
+
+            // Visible spin into the new shuffle, then drop the transition so
+            // tile-driven rotations respond instantly again
+            const layers = parseInt(puzzleContainer.getAttribute('layers') || '3');
+            for (let n = 1; n <= layers; n++) {
+                const el = puzzleContainer.shadowRoot.getElementById(`layer${n}`);
+                if (el) {
+                    el.classList.remove('aligning', 'solving');
+                    el.style.transition = 'transform 0.8s ease-out';
+                }
+            }
+            puzzleContainer.reset();
+            setTimeout(() => {
+                for (let n = 1; n <= layers; n++) {
+                    const el = puzzleContainer.shadowRoot.getElementById(`layer${n}`);
+                    if (el) el.style.transition = '';
+                }
+            }, 900);
+
+            puzzleContainer.switchLayer(1);
+            layerControls.setActiveLayer(1);
+            activeLayerSpan.textContent = 1;
+            updateRotationDisplay();
+            infoPanel.setContent('<p>New round - touch outer tiles to rotate, centre tile to switch layers</p>');
         }
 
         async function handleShare() {
