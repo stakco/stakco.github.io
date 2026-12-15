@@ -656,8 +656,8 @@
                     console.log(`Center tile ${tileId} touched: switched to layer ${nextLayer}`);
                 }
                 
-                // Check if puzzle solved
-                puzzleContainer.checkAlignment();
+                // Solve check runs when the rotation animation ends
+                // (see smoothRotateToAngle), not here
             });
         }
 
@@ -887,7 +887,10 @@
             if (diff > 180) diff -= 360;
             if (diff < -180) diff += 360;
             
-            if (Math.abs(diff) < 0.5) return; // Already at target
+            if (Math.abs(diff) < 0.5) { // Already at target
+                checkSolved();
+                return;
+            }
             
             isAnimating = true;
             const startRotation = currentRotation;
@@ -916,13 +919,15 @@
                 if (progress < 1) {
                     requestAnimationFrame(animate);
                 } else {
-                    // Snap to exact target
-                    const finalDiff = endRotation - puzzleContainer.getCurrentRotation();
-                    if (Math.abs(finalDiff) > 0.01) {
-                        puzzleContainer.rotateCurrentLayer(finalDiff);
-                    }
+                    // Snap to the exact whole-degree target, so aligned layers
+                    // compare equal (no 0° vs 359.99° float drift)
+                    puzzleContainer.setLayerRotation(
+                        puzzleContainer.getCurrentLayer(),
+                        Math.round(endRotation)
+                    );
                     updateRotationDisplay();
                     isAnimating = false;
+                    checkSolved();
                 }
             }
             
@@ -958,6 +963,23 @@
                     );
                 }
             }, 800);
+        }
+
+        // Solved when every layer faces the same way (wrap-aware). Snaps all
+        // layers to one exact angle so the puzzle's own check agrees, which
+        // then auto-rotates the solution upright and fires puzzle-solved.
+        function checkSolved() {
+            if (puzzleSolved) return;
+            const tolerance = parseFloat(puzzleContainer.getAttribute('tolerance')) || 2;
+            const norm = a => ((a % 360) + 360) % 360;
+            const rots = Object.values(puzzleContainer.getAllRotations()).map(norm);
+            const aligned = rots.every(r => {
+                const d = Math.abs(r - rots[0]);
+                return Math.min(d, 360 - d) <= tolerance;
+            });
+            if (!aligned) return;
+            rots.forEach((_, i) => puzzleContainer.setLayerRotation(i + 1, rots[0]));
+            puzzleContainer.checkAlignment();
         }
 
         function updateRotationDisplay() {
